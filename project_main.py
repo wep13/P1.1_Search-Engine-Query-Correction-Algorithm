@@ -1,3 +1,5 @@
+import re
+
 def levenshtein_distance(str_1: str, str_2: str) -> int:
     """
     Calculates the Levenshtein distance between two strings.
@@ -53,8 +55,13 @@ def levenshtein_distance(str_1: str, str_2: str) -> int:
 
 def suggest_correction(query: str, dictionary: list[str]) -> None:
 
-    #Tokenize the query
-    query_tokenized = query.lower().split()
+    #Tokenize the query and remove punctuations
+    query_tokenized = re.findall(r"\w+", query.lower())
+
+    #Return if the query is empty or made of only punctuations
+    if not query_tokenized:
+        print("The query is empty")
+        return
 
     #Initialize the lists that will contain the modified query,
     #the minimum Levenshtein distances, and the indexes of the replacement words
@@ -131,6 +138,11 @@ prepositions = ["di", "a", "da", "in", "con", "su", "per", "tra", "fra",
                 "dalle", "nel", "nello", "nella", "nei", "negli", "nelle", "col",
                 "coi", "sul", "sullo", "sulla", "sui", "sugli", "sulle"]
 
+#With \w+, "l'azienda" is split into "l" and "azienda", and "l" would be
+#replaced by "e" (the first entry at minimum distance).
+#To avoid this, the elided forms are added to the dictionary.
+elisions = ["l", "dell", "all", "dall", "nell", "sull"]
+
 searchify_words = ["ricerca", "motore", "documenti", "archivi", "intranet",
                    "gestionale", "repository", "aziendale", "informazioni", "parole", "chiave",
                    "risorse", "report", "saas", "licenza", "piattaforma", "integrazione",
@@ -141,8 +153,7 @@ searchify_words = ["ricerca", "motore", "documenti", "archivi", "intranet",
                    "accesso", "recupero", "condivisione", "database", "interna", "digitale", "produttività",
                    "efficienza", "autonomia", "qualità", "rapporto", "vendite"]
 
-searchify_words_dictionary = searchify_words + conjunctions + articles + prepositions
-
+searchify_words_dictionary = searchify_words + conjunctions + articles + prepositions + elisions
 
 query_list = [
     "motore ricerca aziendale",
